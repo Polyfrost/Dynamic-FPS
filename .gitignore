@@ -1,6 +1,7 @@
-.architectury-transformer/
 .gradle/
-.idea/
-bin/
 build/
 run/
+.idea/
+.kotlin/
+*.iml
+.DS_Store
