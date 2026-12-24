@@ -1,0 +1,4 @@
+naming:
+  PackageNaming:
+    # matches the mod ID, and other mods refer to these packages
+    packagePattern: 'net\.lostluma\.dynamic_fps(\.[a-z]+)*'

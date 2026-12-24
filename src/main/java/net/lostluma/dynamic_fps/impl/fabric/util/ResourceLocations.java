@@ -1,9 +1,0 @@
-package net.lostluma.dynamic_fps.impl.fabric.util;
-
-import net.minecraft.resources.ResourceLocation;
-
-public class ResourceLocations {
-	public static ResourceLocation of(String namespace, String path) {
-		return new ResourceLocation(namespace, path);
-	}
-}

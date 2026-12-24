@@ -12,19 +12,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
-	@Inject(method = "setScreen", at = @At("HEAD"))
-	private void setScreen(Screen screen, CallbackInfo callbackInfo) {
-		IdleHandler.onActivity();
-	}
+    @Inject(method = "setScreen", at = @At("HEAD"))
+    private void dynamic_fps$setScreen(Screen screen, CallbackInfo callbackInfo) {
+        IdleHandler.onActivity();
+    }
 
-	@Inject(method = "init", at = @At("RETURN"))
-	private void onInit(CallbackInfo callbackInfo) {
-		DynamicFPSMod.init();
-		DynamicFPSMod.setWindow();
-	}
+    @Inject(method = "init", at = @At("RETURN"))
+    private void dynamic_fps$onInit(CallbackInfo callbackInfo) {
+        DynamicFPSMod.init();
+        DynamicFPSMod.setWindow();
+    }
 
-	@Inject(method = "shutdown", at = @At("HEAD"))
-	private void shutdown(CallbackInfo callbackInfo) {
-		BatteryTracker.close();
-	}
+    @Inject(method = "shutdown", at = @At("HEAD"))
+    private void dynamic_fps$shutdown(CallbackInfo callbackInfo) {
+        BatteryTracker.close();
+    }
 }
