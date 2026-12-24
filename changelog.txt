@@ -1,1 +1,0 @@
-- Fix background tasks not being shut down, causing the game to crash when quitting
