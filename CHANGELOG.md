@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Battery notifications now slide in and out
+- Java 25 is now required
 - Fabric Language Kotlin is now required
 - Raised the minimum Fabric Loader version to 0.19.5
 

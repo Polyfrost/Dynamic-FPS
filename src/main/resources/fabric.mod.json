@@ -75,6 +75,7 @@
     "depends": {
         "fabric-language-kotlin": "*",
         "fabricloader": ">=${loader_version}",
+        "java": ">=${java_version}",
         "minecraft": "${minecraft_version_range}",
         "osl-entrypoints": ">=0.6.1",
         "osl-keybinds": ">=0.3.0",
