@@ -76,7 +76,11 @@
         "fabric-language-kotlin": "*",
         "fabricloader": ">=${loader_version}",
         "minecraft": "${minecraft_version_range}",
-        "osl": ">=0.20.3"
+        "osl-entrypoints": ">=0.6.1",
+        "osl-keybinds": ">=0.3.0",
+        "osl-lifecycle-events": ">=0.6.1",
+        "osl-localization": ">=0.1.0",
+        "osl-resource-loader": ">=0.7.4"
     },
     "mixins": [
         "dynamic_fps.common.mixins.json"
