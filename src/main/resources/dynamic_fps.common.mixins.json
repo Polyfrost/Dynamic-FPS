@@ -2,15 +2,7 @@
     "required": true,
     "package": "net.lostluma.dynamic_fps.impl.fabric.mixin",
     "minVersion": "0.8",
-    "client": [
-        "ClickIgnoreMixin",
-        "DebugEntryFpsMixin",
-        "FramerateLimitTrackerMixin",
-        "HudMixin",
-        "MinecraftMixin"
-    ],
-    "mixins": [],
-    "server": [],
+    "compatibilityLevel": "${java}",
     "injectors": {
         "defaultRequire": 1
     },

@@ -1,14 +1,14 @@
 package net.lostluma.dynamic_fps.impl.fabric.feature.battery;
 
 import net.lostluma.dynamic_fps.impl.fabric.util.Components;
-import net.minecraft.resource.Identifier;
-import net.minecraft.text.Text;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 public class BatteryToast extends BaseToast {
 	private static @Nullable BatteryToast queuedToast;
 
-	private BatteryToast(Text title, Identifier icon) {
+	private BatteryToast(Component title, ResourceLocation icon) {
 		super(title, Components.literal(""), icon);
 	}
 
@@ -16,7 +16,7 @@ public class BatteryToast extends BaseToast {
 	 * Queue some information to be shown as a toast.
 	 * If an older toast of the same type is already queued its information will be replaced.
 	 */
-	public static void queueToast(Text title, Identifier icon) {
+	public static void queueToast(Component title, ResourceLocation icon) {
 		if (queuedToast != null) {
 			queuedToast.title = title;
 			queuedToast.icon = icon;

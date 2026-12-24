@@ -3,12 +3,12 @@ package net.lostluma.dynamic_fps.impl.fabric.feature.battery;
 import net.lostluma.dynamic_fps.impl.fabric.DynamicFPSMod;
 import net.lostluma.dynamic_fps.impl.fabric.util.ResourceLocations;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.Window;
-import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.resource.Identifier;
-import net.minecraft.text.Text;
+import com.mojang.blaze3d.platform.GlStateManager;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -18,20 +18,20 @@ public class BaseToast {
 	private static final Deque<BaseToast> QUEUE = new ArrayDeque<>();
 	private static @Nullable BaseToast current;
 
-	private static final Identifier MOD_ICON = ResourceLocations.of("dynamic_fps", "textures/battery/toast/background_icon.png");
-	private static final Identifier BACKGROUND_IMAGE = ResourceLocations.of("dynamic_fps", "textures/battery/toast/background.png");
+	private static final ResourceLocation MOD_ICON = ResourceLocations.of("dynamic_fps", "textures/battery/toast/background_icon.png");
+	private static final ResourceLocation BACKGROUND_IMAGE = ResourceLocations.of("dynamic_fps", "textures/battery/toast/background.png");
 
 	private static final int WIDTH = 160;
 	private static final int HEIGHT = 32;
 	private static final long DURATION_MS = 5000;
 
-	protected Text title;
-	protected Text description;
-	protected @Nullable Identifier icon;
+	protected Component title;
+	protected Component description;
+	protected @Nullable ResourceLocation icon;
 
 	private long firstRenderTime = 0;
 
-	protected BaseToast(Text title, Text description, @Nullable Identifier icon) {
+	protected BaseToast(Component title, Component description, @Nullable ResourceLocation icon) {
 		this.title = title;
 		this.description = description;
 		this.icon = icon;
@@ -41,7 +41,7 @@ public class BaseToast {
 		QUEUE.add(toast);
 	}
 
-	public static void render(GameGui hud) {
+	public static void render(Gui hud) {
 		if (!DynamicFPSMod.shouldShowToasts()) {
 			return;
 		}
@@ -88,7 +88,7 @@ public class BaseToast {
 		return -(int) (e * 36.0);
 	}
 
-	private void draw(GameGui hud) {
+	private void draw(Gui hud) {
 		Minecraft minecraft = Minecraft.getInstance();
 		Window window = new Window(minecraft);
 
@@ -113,8 +113,8 @@ public class BaseToast {
 			GuiElement.drawTexture(8, 8, 0.0f, 0.0f, 16, 16, 16, 16, 16.0f, 16.0f);
 		}
 
-		hud.drawString(minecraft.textRenderer, this.title.getFormattedString(), textX, 7, 0xff5f3315);
-		hud.drawString(minecraft.textRenderer, this.description.getFormattedString(), textX, 18, 0x000000);
+		hud.drawString(minecraft.font, this.title.getFormattedString(), textX, 7, 0xff5f3315);
+		hud.drawString(minecraft.font, this.description.getFormattedString(), textX, 18, 0x000000);
 
 		GlStateManager.popMatrix();
 	}

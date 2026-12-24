@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 1.8.9's frame rate limit is computed by a single Minecraft.getMaxFramerate() call
+ * 1.8.9's frame rate limit is computed by a single Minecraft.getFramerateLimit() call
  * (used directly for Display.sync), unlike the modern multi-method FramerateLimitTracker.
  */
 @Mixin(Minecraft.class)
 public class FramerateLimitTrackerMixin {
-	@Inject(method = "getMaxFramerate", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "getFramerateLimit", at = @At("HEAD"), cancellable = true)
 	private void getMaxFramerate(CallbackInfoReturnable<Integer> callbackInfo) {
 		Minecraft minecraft = (Minecraft) (Object) this;
 		PowerState state = DynamicFPSMod.powerState();
@@ -37,7 +37,7 @@ public class FramerateLimitTrackerMixin {
 			return;
 		}
 
-		boolean inLevel = minecraft.world != null;
+		boolean inLevel = minecraft.level != null;
 
 		if (inLevel) {
 			// Leave the vanilla-computed limit (minecraft.options.fpsLimit) in place

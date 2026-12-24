@@ -2,12 +2,12 @@ package net.lostluma.dynamic_fps.impl.fabric.util;
 
 import net.lostluma.dynamic_fps.impl.fabric.DynamicFPSMod;
 import net.lostluma.dynamic_fps.impl.fabric.service.Platform;
-import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.KeyMapping;
 import net.ornithemc.osl.keybinds.api.KeybindRegistry;
 import org.lwjgl.input.Keyboard;
 
 public final class KeyMappingHandler {
-	private KeyBinding keyMapping;
+	private KeyMapping keyMapping;
 	private boolean isHoldingKey = false;
 	private final String translationKey;
 	private final PressHandler pressHandler;
@@ -42,12 +42,12 @@ public final class KeyMappingHandler {
 		}
 	}
 
-	public KeyBinding keyMapping() {
+	public KeyMapping keyMapping() {
 		return this.keyMapping;
 	}
 
 	private void onStartTick() {
-		if (this.keyMapping.isPressed()) {
+		if (this.keyMapping.isDown()) {
 			if (!this.isHoldingKey) {
 				this.pressHandler.handlePress();
 			}

@@ -1,7 +1,7 @@
 package net.lostluma.dynamic_fps.impl.fabric.feature.state;
 
 import net.lostluma.dynamic_fps.impl.fabric.config.option.GraphicsState;
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.Options;
 
 /*
  * Helper for saving, overriding, and re-applying vanilla options.
@@ -20,7 +20,7 @@ public class OptionHolder {
 	 *
 	 * This MUST be called while graphics options have not been changed yet.
 	 */
-	public static void copyOptions(GameOptions options) {
+	public static void copyOptions(Options options) {
 		cloudRenderMode = options.cloudRenderMode;
 		ambientOcclusion = options.ambientOcclusion;
 		particles = options.particles;
@@ -31,7 +31,7 @@ public class OptionHolder {
 	/*
 	 * Apply or revert the graphics options for the specified graphics state.
 	 */
-	public static void applyOptions(GameOptions options, GraphicsState state) {
+	public static void applyOptions(Options options, GraphicsState state) {
 		if (state == GraphicsState.DEFAULT) {
 			options.cloudRenderMode = cloudRenderMode;
 			options.ambientOcclusion = ambientOcclusion;

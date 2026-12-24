@@ -8,8 +8,8 @@ import net.lostluma.dynamic_fps.impl.fabric.service.Platform;
 import net.lostluma.battery.api.State;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Mouse;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class IdleHandler {
@@ -21,7 +21,7 @@ public class IdleHandler {
 	private static double prevX;
 	private static double prevY;
 	private static double prevZ;
-	private static @Nullable Vec3d prevLookVector;
+	private static @Nullable Vec3 prevLookVector;
 
 	public static void init() {
 		if (active) {
@@ -74,13 +74,13 @@ public class IdleHandler {
 	}
 
 	private static void checkPlayerActivity() {
-		LocalClientPlayerEntity player = Minecraft.getInstance().player;
+		LocalPlayer player = Minecraft.getInstance().player;
 
 		if (player == null) {
 			return;
 		}
 
-		Vec3d lookVector = player.getLookVector();
+		Vec3 lookVector = player.getLookVector();
 
 		if (player.x != prevX || player.y != prevY || player.z != prevZ || prevLookVector == null
 			|| lookVector.x != prevLookVector.x || lookVector.y != prevLookVector.y || lookVector.z != prevLookVector.z) {

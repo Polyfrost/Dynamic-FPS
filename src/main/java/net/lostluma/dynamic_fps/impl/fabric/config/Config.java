@@ -7,7 +7,7 @@ import java.util.Map;
 import net.lostluma.dynamic_fps.impl.fabric.Constants;
 import net.lostluma.dynamic_fps.impl.fabric.PowerState;
 import net.lostluma.dynamic_fps.impl.fabric.config.option.GraphicsState;
-import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.sounds.SoundSource;
 
 public class Config {
 	private int frameRateTarget;
@@ -54,20 +54,20 @@ public class Config {
 		this.enableVsync = value;
 	}
 
-	public float volumeMultiplier(SoundCategory source) {
-		if (this.rawVolumeMultiplier(SoundCategory.MASTER) == 0.0f) {
+	public float volumeMultiplier(SoundSource source) {
+		if (this.rawVolumeMultiplier(SoundSource.MASTER) == 0.0f) {
 			return 0.0f;
 		} else {
 			return this.rawVolumeMultiplier(source);
 		}
 	}
 
-	public float rawVolumeMultiplier(SoundCategory source) {
+	public float rawVolumeMultiplier(SoundSource source) {
 		String key = soundSourceName(source);
 		return this.volumeMultipliers.getOrDefault(key, 1.0f);
 	}
 
-	public void setVolumeMultiplier(SoundCategory source, float value) {
+	public void setVolumeMultiplier(SoundSource source, float value) {
 		String key = soundSourceName(source);
 		Config defaultConfig = DynamicFPSConfig.DEFAULTS.get(this.state);
 
@@ -78,7 +78,7 @@ public class Config {
 		}
 	}
 
-	private static String soundSourceName(SoundCategory source) {
+	private static String soundSourceName(SoundSource source) {
 		return source.getName().toLowerCase(Locale.ROOT);
 	}
 

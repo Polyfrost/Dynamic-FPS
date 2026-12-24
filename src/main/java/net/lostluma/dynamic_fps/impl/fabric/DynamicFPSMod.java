@@ -19,9 +19,9 @@ import net.lostluma.dynamic_fps.impl.fabric.feature.volume.SmoothVolumeHandler;
 import net.lostluma.dynamic_fps.impl.fabric.feature.state.WindowObserver;
 import net.lostluma.battery.api.State;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.resource.Identifier;
-import net.minecraft.text.Text;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.OpenGLException;
@@ -132,7 +132,7 @@ public class DynamicFPSMod {
 		return config.enableVsync();
 	}
 
-	public static float volumeMultiplier(SoundCategory source) {
+	public static float volumeMultiplier(SoundSource source) {
 		return config.volumeMultiplier(source);
 	}
 
@@ -188,8 +188,8 @@ public class DynamicFPSMod {
 			return;
 		}
 
-		Text title = Components.translatable("toast", titleTranslationKey);
-		Identifier icon = ResourceLocations.of("dynamic_fps", "textures/battery/toast/" + iconPath + ".png");
+		Component title = Components.translatable("toast", titleTranslationKey);
+		ResourceLocation icon = ResourceLocations.of("dynamic_fps", "textures/battery/toast/" + iconPath + ".png");
 
 		BatteryToast.queueToast(title, icon);
 	}
@@ -240,7 +240,7 @@ public class DynamicFPSMod {
 			return;
 		}
 
-		if (minecraft.isOnSameThread()) {
+		if (minecraft.isSameThread()) {
 			checkForStateChanges0();
 		} else {
 			// Schedule check for the beginning of the next frame

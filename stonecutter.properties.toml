@@ -1,0 +1,10 @@
+mod.id = "dynamic_fps"
+mod.name = "Dynamic FPS"
+mod.version = "1.0.0"
+mod.group = "net.lostluma"
+
+deps.osl = "0.20.3"
+deps.battery = "2.1.0"
+
+publish.modrinth = "rCItxJku"
+publish.github = "Polyfrost/Dynamic-FPS"

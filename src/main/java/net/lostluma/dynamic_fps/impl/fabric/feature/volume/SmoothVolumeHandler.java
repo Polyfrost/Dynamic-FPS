@@ -5,8 +5,8 @@ import net.lostluma.dynamic_fps.impl.fabric.config.DynamicFPSConfig;
 import net.lostluma.dynamic_fps.impl.fabric.config.VolumeTransitionConfig;
 import net.lostluma.dynamic_fps.impl.fabric.service.Platform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.Options;
+import net.minecraft.sounds.SoundSource;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -15,8 +15,8 @@ public class SmoothVolumeHandler {
 	private static boolean active = false;
 	private static boolean needsUpdating = false;
 
-	private static final Map<SoundCategory, Float> currentOverrides = new EnumMap<>(SoundCategory.class);
-	private static final Map<SoundCategory, Float> baseVolumes = new EnumMap<>(SoundCategory.class);
+	private static final Map<SoundSource, Float> currentOverrides = new EnumMap<>(SoundSource.class);
+	private static final Map<SoundSource, Float> baseVolumes = new EnumMap<>(SoundSource.class);
 
 	public static void init() {
 		if (active || !DynamicFPSConfig.INSTANCE.volumeTransitionSpeed().isActive()) {
@@ -31,13 +31,13 @@ public class SmoothVolumeHandler {
 		if (active) {
 			needsUpdating = true;
 		} else {
-			for (SoundCategory source : SoundCategory.values()) {
+			for (SoundSource source : SoundSource.values()) {
 				updateVolume(source, DynamicFPSMod.volumeMultiplier(source));
 			}
 		}
 	}
 
-	public static float volumeMultiplier(SoundCategory source) {
+	public static float volumeMultiplier(SoundSource source) {
 		if (!active) {
 			return DynamicFPSMod.volumeMultiplier(source);
 		} else {
@@ -53,7 +53,7 @@ public class SmoothVolumeHandler {
 		boolean didUpdate = false;
 		VolumeTransitionConfig config = DynamicFPSConfig.INSTANCE.volumeTransitionSpeed();
 
-		for (SoundCategory source : SoundCategory.values()) {
+		for (SoundSource source : SoundSource.values()) {
 			float desired = DynamicFPSMod.volumeMultiplier(source);
 			float current = currentOverrides.getOrDefault(source, 1.0f);
 
@@ -76,8 +76,8 @@ public class SmoothVolumeHandler {
 		}
 	}
 
-	private static void updateVolume(SoundCategory source, float multiplier) {
-		GameOptions options = Minecraft.getInstance().options;
+	private static void updateVolume(SoundSource source, float multiplier) {
+		Options options = Minecraft.getInstance().options;
 
 		if (multiplier >= 1.0f && !baseVolumes.containsKey(source)) {
 			return;
