@@ -1,22 +1,14 @@
 package net.lostluma.dynamic_fps.impl.fabric.service;
 
 import net.lostluma.dynamic_fps.impl.fabric.Constants;
-import net.lostluma.dynamic_fps.impl.fabric.util.Version;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 
 public class FabricPlatform implements Platform {
-	@Override
-	public String getName() {
-		return isModLoaded("quilt_loader") ? "Quilt" : "Fabric";
-	}
-
 	@Override
 	public Path getCacheDir() {
 		Path base = FabricLoader.getInstance().getGameDir();
@@ -31,28 +23,6 @@ public class FabricPlatform implements Platform {
 	@Override
 	public boolean isDevelopmentEnvironment() {
 		return FabricLoader.getInstance().isDevelopmentEnvironment();
-	}
-
-	@Override
-	public boolean isModLoaded(String modId) {
-		return FabricLoader.getInstance().isModLoaded(modId);
-	}
-
-	@Override
-	public Optional<Version> getModVersion(String modId) {
-		Optional<ModContainer> optional = FabricLoader.getInstance().getModContainer(modId);
-
-		if (!optional.isPresent()) {
-			return Optional.empty();
-		}
-
-		String raw = optional.get().getMetadata().getVersion().getFriendlyString();
-
-		try {
-			return Optional.of(Version.of(raw));
-		} catch (Version.VersionParseException e) {
-			throw new RuntimeException(e);
-		}
 	}
 
 	@Override
