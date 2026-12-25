@@ -17,6 +17,7 @@ public class OptionsMixin {
     @Inject(method = "save", at = @At("HEAD"))
     private void dynamic_fps$restoreGraphics(CallbackInfo callbackInfo) {
         if (DynamicFPSMod.graphicsState() != GraphicsState.DEFAULT) {
+            OptionHolder.copyChanges((Options) (Object) this, DynamicFPSMod.graphicsState());
             OptionHolder.applyOptions((Options) (Object) this, GraphicsState.DEFAULT);
         }
     }
