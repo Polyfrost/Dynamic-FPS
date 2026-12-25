@@ -81,6 +81,24 @@ class SerializationTest {
     }
 
     @Test
+    fun `other types don't replace objects`() {
+        val loaded = load("""{"states": []}""")
+
+        assertEquals(JsonUtil.toJsonTree(DynamicFPSConfig.DEFAULTS), JsonUtil.toJsonTree(loaded))
+    }
+
+    @Test
+    fun `file that can't be read is left alone`() {
+        Files.createDirectories(config)
+
+        val loaded = Serialization.loadPersonalized()
+
+        assertEquals(JsonUtil.toJsonTree(DynamicFPSConfig.DEFAULTS), JsonUtil.toJsonTree(loaded))
+        assertTrue(Files.isDirectory(config))
+        assertFalse(backup.exists())
+    }
+
+    @Test
     fun `settings from old versions are converted`() {
         val loaded = load("""{"idle_time": 8, "states": {"unfocused": {"volume_multiplier": 0.5}}}""")
 

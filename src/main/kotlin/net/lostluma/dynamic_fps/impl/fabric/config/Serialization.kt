@@ -72,7 +72,8 @@ object Serialization {
         } catch (_: NoSuchFileException) {
             null
         } catch (e: IOException) {
-            throw IllegalStateException("Failed to load Dynamic FPS config.", e)
+            Logging.LOGGER.warn("Failed to read the Dynamic FPS config! Using defaults.", e)
+            return loadDefault()
         }
 
         val config = data?.let(::parse)
@@ -150,7 +151,8 @@ object Serialization {
 
             target.add(name, value)
 
-            if (value.isJsonNull || !canLoad(root)) {
+            // Gson would also load an empty array as a map, which has none of the default entries
+            if (value.isJsonNull || previous?.isJsonObject == true || !canLoad(root)) {
                 Logging.LOGGER.warn("Ignoring invalid value {} for {} in the Dynamic FPS config.", value, name)
 
                 if (previous == null) {
