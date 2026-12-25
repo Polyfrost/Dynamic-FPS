@@ -94,7 +94,7 @@ object Serialization {
     private fun createEmptyConfig(file: Path, isBroken: Boolean) {
         try {
             if (isBroken) {
-                val backup = file.resolveSibling("$CONFIG_FILE.broken")
+                val backup = file.resolveSibling("${file.fileName}.broken")
                 Logging.LOGGER.warn("Dynamic FPS config is broken! Using defaults and moving it to {}.", backup)
                 Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING)
             }
