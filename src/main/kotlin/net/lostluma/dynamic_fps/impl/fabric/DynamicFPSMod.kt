@@ -39,7 +39,7 @@ object DynamicFPSMod {
     private var renderedCurrentFrame = true
 
     // one more frame is drawn after a state change, so it shows up on screen immediately,
-    // and after drawing to the window, because the framebuffer still has an older frame
+    // and whenever the framebuffer doesn't have the last frame, such as after a resize
     private var hasRenderedLastFrame = false
 
     var isForcingLowFPS = false
@@ -154,6 +154,11 @@ object DynamicFPSMod {
 
     @JvmStatic
     fun renderedCurrentFrame(): Boolean = renderedCurrentFrame
+
+    @JvmStatic
+    fun onFramebufferCleared() {
+        hasRenderedLastFrame = false
+    }
 
     @JvmStatic
     fun graphicsState(): GraphicsState = config.graphicsState

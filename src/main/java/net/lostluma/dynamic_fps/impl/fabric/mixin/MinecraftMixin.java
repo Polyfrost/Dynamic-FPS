@@ -40,6 +40,11 @@ public abstract class MinecraftMixin {
         return DynamicFPSMod.renderedCurrentFrame();
     }
 
+    @Inject(method = "onResolutionChanged", at = @At("RETURN"))
+    private void dynamic_fps$redrawAfterResize(CallbackInfo callbackInfo) {
+        DynamicFPSMod.onFramebufferCleared();
+    }
+
     @Inject(method = "shutdown", at = @At("HEAD"))
     private void dynamic_fps$shutdown(CallbackInfo callbackInfo) {
         BatteryTracker.close();
