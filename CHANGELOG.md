@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving options while the window is in the background no longer saves the lowered volumes and graphics settings
 - The `uncap_menu_frame_rate` option now works with the default idle condition
 - Moving the mouse in a menu now ends the idle state
+- Frame rate targets below 15 FPS are no longer raised to 15, and a target of 0 stops drawing
 
 ## [1.0.0] - 2026-09-04
 
