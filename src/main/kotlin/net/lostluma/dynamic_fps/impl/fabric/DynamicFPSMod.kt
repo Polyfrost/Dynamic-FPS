@@ -21,6 +21,8 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundSource
 import org.lwjgl.input.Mouse
 import org.lwjgl.opengl.Display
+import org.lwjgl.opengl.GL11
+import org.lwjgl.opengl.GL30
 import org.lwjgl.opengl.OpenGLException
 
 // PolyPlus calls disabledByUser, toggleDisabled and isDisabled through reflection and mixes into
@@ -179,8 +181,8 @@ object DynamicFPSMod {
     private fun checkForRender(timeSinceLastRender: Long): Boolean {
         val target = targetFrameRate()
 
-        // without a framebuffer there is no last frame to keep showing
-        if (target >= Constants.MIN_FRAME_RATE_LIMIT || !GLX.useFbo()) {
+        // without a framebuffer there is no last frame to keep showing, and Argentum can draw to the window directly
+        if (target >= Constants.MIN_FRAME_RATE_LIMIT || !GLX.useFbo() || GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING) == 0) {
             return true
         }
 
