@@ -38,7 +38,8 @@ object DynamicFPSMod {
     private var lastRender = 0L
     private var renderedCurrentFrame = true
 
-    // one more frame is drawn after a state change, so it shows up on screen immediately
+    // one more frame is drawn after a state change, so it shows up on screen immediately,
+    // and after drawing to the window, because the framebuffer still has an older frame
     private var hasRenderedLastFrame = false
 
     var isForcingLowFPS = false
@@ -183,6 +184,7 @@ object DynamicFPSMod {
 
         // without a framebuffer there is no last frame to keep showing, and Argentum can draw to the window directly
         if (target >= Constants.MIN_FRAME_RATE_LIMIT || !GLX.useFbo() || GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING) == 0) {
+            hasRenderedLastFrame = false
             return true
         }
 
