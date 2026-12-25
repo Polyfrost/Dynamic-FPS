@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "id": "dynamic_fps",
-    "version": "${version}",
+    "version": "${mod_version}",
     "name": "Dynamic FPS",
     "description": "Reduce resource usage while Minecraft is in the background or idle.",
     "authors": [
@@ -73,9 +73,15 @@
         ]
     },
     "depends": {
-        "fabricloader": ">=0.19.3",
-        "minecraft": "1.8.9",
-        "osl": ">=0.20.3"
+        "fabric-language-kotlin": "*",
+        "fabricloader": ">=${loader_version}",
+        "java": ">=${java_version}",
+        "minecraft": "${minecraft_version_range}",
+        "osl-entrypoints": ">=0.6.1",
+        "osl-keybinds": ">=0.3.0",
+        "osl-lifecycle-events": ">=0.6.1",
+        "osl-localization": ">=0.1.0",
+        "osl-resource-loader": ">=0.7.4"
     },
     "mixins": [
         "dynamic_fps.common.mixins.json"
