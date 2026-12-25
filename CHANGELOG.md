@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A broken `dynamic_fps.json` no longer crashes the game: it is moved to `dynamic_fps.json.broken`, and invalid values in a readable file are ignored
 - Saving options while the window is in the background no longer saves the lowered volumes and graphics settings
+- The `uncap_menu_frame_rate` option now works with the default idle condition
 
 ## [1.0.0] - 2026-09-04
 

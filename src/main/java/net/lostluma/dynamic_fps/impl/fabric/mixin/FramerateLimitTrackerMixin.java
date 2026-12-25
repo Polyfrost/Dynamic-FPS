@@ -29,17 +29,7 @@ public class FramerateLimitTrackerMixin {
             return;
         }
 
-        IdleCondition condition = DynamicFPSConfig.INSTANCE.getIdle().getCondition();
-
-        // Bypass all the vanilla idle checking code
-        // Note: If Dynamic FPS thinks the user is idle the power state would be different above
-        if (condition == IdleCondition.VANILLA) {
-            return;
-        }
-
-        boolean inLevel = minecraft.level != null;
-
-        if (inLevel) {
+        if (minecraft.level != null) {
             // Leave the vanilla-computed limit (minecraft.options.fpsLimit) in place
             return;
         }
@@ -52,7 +42,7 @@ public class FramerateLimitTrackerMixin {
                 // Since otherwise this will just cause coil whine with no real benefit
                 callbackInfo.setReturnValue(Math.min(minecraft.options.fpsLimit, Constants.NO_FRAME_RATE_LIMIT - 10));
             }
-        } else {
+        } else if (DynamicFPSConfig.INSTANCE.getIdle().getCondition() != IdleCondition.VANILLA) {
             callbackInfo.setReturnValue(Constants.TITLE_FRAME_RATE_LIMIT);
         }
     }
