@@ -12,7 +12,6 @@ object SmoothVolumeHandler {
     private var needsUpdating = false
 
     private val currentOverrides = EnumMap<SoundSource, Float>(SoundSource::class.java)
-    private val baseVolumes = EnumMap<SoundSource, Float>(SoundSource::class.java)
 
     fun init() {
         if (active || !DynamicFPSConfig.INSTANCE.volumeTransitionSpeed.isActive) {
@@ -28,10 +27,14 @@ object SmoothVolumeHandler {
             needsUpdating = true
         } else {
             for (source in SoundSource.values()) {
-                updateVolume(source, DynamicFPSMod.volumeMultiplier(source))
+                updateVolume(source)
             }
         }
     }
+
+    @JvmStatic
+    fun volumeMultiplier(source: SoundSource): Float =
+        if (active) currentOverrides[source] ?: 1.0f else DynamicFPSMod.volumeMultiplier(source)
 
     private fun tickVolumes() {
         if (!needsUpdating) {
@@ -55,7 +58,7 @@ object SmoothVolumeHandler {
                 }
 
                 currentOverrides[source] = current
-                updateVolume(source, current)
+                updateVolume(source)
             }
         }
 
@@ -64,18 +67,9 @@ object SmoothVolumeHandler {
         }
     }
 
-    private fun updateVolume(source: SoundSource, multiplier: Float) {
-        val options = Minecraft.getInstance().options
-
-        if (multiplier >= 1.0f && !baseVolumes.containsKey(source)) {
-            return
-        }
-
-        val base = baseVolumes.getOrPut(source) { options.getSoundCategoryVolume(source) }
-        options.setSoundCategoryVolume(source, base * multiplier)
-
-        if (multiplier >= 1.0f) {
-            baseVolumes.remove(source)
-        }
+    private fun updateVolume(source: SoundSource) {
+        val minecraft = Minecraft.getInstance()
+        // the mixins to the sound engine apply the multiplier, so the option keeps the user's value
+        minecraft.soundManager.updateSourceVolume(source, minecraft.options.getSoundCategoryVolume(source))
     }
 }

@@ -121,6 +121,9 @@ object DynamicFPSMod {
     @JvmStatic
     fun targetFrameRate(): Int = config.frameRateTarget
 
+    @JvmStatic
+    fun graphicsState(): GraphicsState = config.graphicsState
+
     fun volumeMultiplier(source: SoundSource): Float = config.volumeMultiplier(source)
 
     fun shouldShowToasts(): Boolean = config.showToasts

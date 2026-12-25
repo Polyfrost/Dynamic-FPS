@@ -31,6 +31,7 @@ object OptionHolder {
     /**
      * Apply or revert the graphics options for the specified graphics state.
      */
+    @JvmStatic
     fun applyOptions(options: Options, state: GraphicsState) {
         if (state == GraphicsState.DEFAULT) {
             options.cloudRenderMode = cloudRenderMode
