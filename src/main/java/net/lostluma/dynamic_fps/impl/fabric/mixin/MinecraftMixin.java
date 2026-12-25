@@ -35,6 +35,11 @@ public abstract class MinecraftMixin {
         return DynamicFPSMod.checkForRender();
     }
 
+    @WrapWithCondition(method = "runGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;renderProfilerChart(J)V"))
+    private boolean dynamic_fps$skipProfilerChart(Minecraft minecraft, long tickTime) {
+        return DynamicFPSMod.renderedCurrentFrame();
+    }
+
     @WrapWithCondition(method = "runGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/ToastGui;render()V"))
     private boolean dynamic_fps$skipToast(ToastGui toast) {
         return DynamicFPSMod.renderedCurrentFrame();
