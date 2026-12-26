@@ -7,7 +7,7 @@ object Constants {
     val DEBUG = Services.PLATFORM.isDevelopmentEnvironment
 
     /**
-     * Lowest limit the game loop runs at. Lower targets are raised to it.
+     * Lowest limit the game loop runs at. Frames are skipped to go below it.
      */
     const val MIN_FRAME_RATE_LIMIT = 15
 
