@@ -8,8 +8,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.sounds.SoundSource
 
 object SmoothVolumeHandler {
-    // the game stops sounds for good and skips new ones at a volume of 0, while OpenAL Soft keeps them running
-    // without mixing them below 0.00001
+    // inaudible, but the game stops sounds for good and skips new ones at a volume of 0
     private const val SILENT = 0.000001f
 
     private var active = false
