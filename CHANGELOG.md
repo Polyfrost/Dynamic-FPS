@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Moving the mouse in a menu now ends the idle state
 - Music, records, and looping sounds no longer stop for good when the game is minimized
 - Sounds that ended right before the game was paused no longer play again when it continues
-- Frame rate targets below 15 FPS are no longer raised to 15, and a target of 0 stops drawing
+- Frame rate targets below 15 FPS are no longer raised to 15, and a target of 0 stops drawing, except with Argentum's direct rendering
 
 ## [1.0.0] - 2026-09-04
 
