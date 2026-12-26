@@ -8,6 +8,10 @@ import net.minecraft.client.Minecraft
 import net.minecraft.sounds.SoundSource
 
 object SmoothVolumeHandler {
+    // the game stops sounds for good and skips new ones at a volume of 0, while OpenAL Soft keeps them running
+    // without mixing them below 0.00001
+    private const val SILENT = 0.000001f
+
     private var active = false
     private var needsUpdating = false
 
@@ -27,14 +31,18 @@ object SmoothVolumeHandler {
             needsUpdating = true
         } else {
             for (source in SoundSource.values()) {
-                updateVolume(source)
+                val multiplier = DynamicFPSMod.volumeMultiplier(source)
+
+                // an update also stops sounds that are silent on their own right now, such as a minecart that stands still
+                if (currentOverrides.put(source, multiplier) ?: 1.0f != multiplier) {
+                    updateVolume(source)
+                }
             }
         }
     }
 
     @JvmStatic
-    fun volumeMultiplier(source: SoundSource): Float =
-        if (active) currentOverrides[source] ?: 1.0f else DynamicFPSMod.volumeMultiplier(source)
+    fun volumeMultiplier(source: SoundSource): Float = maxOf(currentOverrides[source] ?: 1.0f, SILENT)
 
     private fun tickVolumes() {
         if (!needsUpdating) {

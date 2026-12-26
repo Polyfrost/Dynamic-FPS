@@ -103,7 +103,7 @@ class SerializationTest {
         val loaded = load("""{"idle_time": 8, "states": {"unfocused": {"volume_multiplier": 0.5}}}""")
 
         assertEquals(8, loaded.idle.timeout)
-        assertEquals(0.5f, loaded.get(PowerState.UNFOCUSED).rawVolumeMultiplier(SoundSource.MASTER))
+        assertEquals(0.5f, loaded.get(PowerState.UNFOCUSED).volumeMultiplier(SoundSource.MASTER))
         assertTrue(loaded.enabled)
     }
 }
