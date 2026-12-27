@@ -24,16 +24,13 @@ class Config private constructor(
     @Transient
     internal var state: PowerState? = null
 
-    fun volumeMultiplier(source: SoundSource): Float =
-        if (rawVolumeMultiplier(SoundSource.MASTER) == 0.0f) 0.0f else rawVolumeMultiplier(source)
-
-    fun rawVolumeMultiplier(source: SoundSource): Float = volumeMultipliers[soundSourceName(source)] ?: 1.0f
+    fun volumeMultiplier(source: SoundSource): Float = volumeMultipliers[soundSourceName(source)] ?: 1.0f
 
     fun setVolumeMultiplier(source: SoundSource, value: Float) {
         val key = soundSourceName(source)
         val defaultConfig = DynamicFPSConfig.DEFAULTS.get(state ?: PowerState.FOCUSED)
 
-        if (value != 1.0f || defaultConfig.rawVolumeMultiplier(source) != 1.0f) {
+        if (value != 1.0f || defaultConfig.volumeMultiplier(source) != 1.0f) {
             volumeMultipliers[key] = value
         } else {
             volumeMultipliers.remove(key) // Same as default value

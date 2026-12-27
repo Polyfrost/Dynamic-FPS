@@ -1,6 +1,7 @@
 package net.lostluma.dynamic_fps.impl.fabric.config
 
 import com.google.gson.JsonObject
+import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
 import java.io.IOException
 import java.nio.file.Files
@@ -64,42 +65,57 @@ object Serialization {
     }
 
     fun loadPersonalized(): DynamicFPSConfig {
-        var data: ByteArray? = null
+        val file = Services.PLATFORM.configDir.resolve(CONFIG_FILE)
 
-        try {
-            data = Files.readAllBytes(Services.PLATFORM.configDir.resolve(CONFIG_FILE))
+        val data = try {
+            String(Files.readAllBytes(file))
         } catch (_: NoSuchFileException) {
-            // Use default config
-
-            // Try to create an empty config file
-            // Prevents the "no config" warning next startup
-            try {
-                write("{}")
-            } catch (_: IOException) {
-                // At least we tried ...
-            }
+            null
         } catch (e: IOException) {
-            throw IllegalStateException("Failed to load Dynamic FPS config.", e)
+            Logging.LOGGER.warn("Failed to read the Dynamic FPS config! Using defaults.", e)
+            return loadDefault()
         }
 
-        val root: JsonObject
+        val config = data?.let(::parse)
 
-        // Sometimes failing to save the config produces a file of only null bytes (on Windows?).
-        // Since there's no point in crashing just reset the config to the default state instead.
-        if (data == null || data[0] == 0.toByte()) {
-            root = JsonObject()
-            Logging.LOGGER.warn("Dynamic FPS config missing or corrupted! Using defaults.")
-        } else {
-            root = parse(String(data))
+        if (config == null) {
+            createEmptyConfig(file, isBroken = data != null)
         }
 
-        upgradeConfig(root)
+        val root = JsonUtil.toJsonTree(DynamicFPSConfig.DEFAULTS).asJsonObject
+
+        if (config != null) {
+            upgradeConfig(config)
+            applyValidFields(config, root, root)
+        }
+
         return JsonUtil.fromJson(root, DynamicFPSConfig::class.java) // Ignores regular constructor!
     }
 
+    private fun createEmptyConfig(file: Path, isBroken: Boolean) {
+        try {
+            if (isBroken) {
+                val backup = file.resolveSibling("${file.fileName}.broken")
+                Logging.LOGGER.warn("Dynamic FPS config is broken! Using defaults and moving it to {}.", backup)
+                Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING)
+            }
+
+            write("{}")
+        } catch (e: IOException) {
+            Logging.LOGGER.warn("Failed to create an empty Dynamic FPS config.", e)
+        }
+    }
+
+    /**
+     * Returns null if the data isn't a JSON object, such as the null bytes a failed save can leave behind.
+     */
     // Minecraft 1.8.9's own Gson 2.2.4 doesn't have the replacement yet
     @Suppress("DEPRECATION")
-    private fun parse(data: String): JsonObject = JsonParser().parse(data) as JsonObject
+    private fun parse(data: String): JsonObject? = try {
+        JsonParser().parse(data) as? JsonObject
+    } catch (_: JsonParseException) {
+        null
+    }
 
     fun loadDefault(): DynamicFPSConfig {
         val data = try {
@@ -119,24 +135,40 @@ object Serialization {
 
         // v3.5.0
         upgradeIdleConfig(config)
-
-        // version agnostic
-        addMissingFields(config, JsonUtil.toJsonTree(DynamicFPSConfig.DEFAULTS).asJsonObject)
     }
 
     /**
-     * Recursively add all fields that are missing from the user config.
+     * Recursively copy all fields that can be loaded from the config to the target, which is part of the root.
      */
-    private fun addMissingFields(config: JsonObject, parent: JsonObject) {
-        for ((name, other) in parent.entrySet()) {
-            val value = config.get(name)
+    private fun applyValidFields(config: JsonObject, target: JsonObject, root: JsonObject) {
+        for ((name, value) in config.entrySet()) {
+            val previous = target.get(name)
 
-            if (value == null) {
-                config.add(name, other)
-            } else if (value.isJsonObject && other.isJsonObject) {
-                addMissingFields(value.asJsonObject, other.asJsonObject)
+            if (value.isJsonObject && previous != null && previous.isJsonObject) {
+                applyValidFields(value.asJsonObject, previous.asJsonObject, root)
+                continue
+            }
+
+            target.add(name, value)
+
+            // Gson would also load an empty array as a map, which has none of the default entries
+            if (value.isJsonNull || previous?.isJsonObject == true || !canLoad(root)) {
+                Logging.LOGGER.warn("Ignoring invalid value {} for {} in the Dynamic FPS config.", value, name)
+
+                if (previous == null) {
+                    target.remove(name)
+                } else {
+                    target.add(name, previous)
+                }
             }
         }
+    }
+
+    private fun canLoad(root: JsonObject): Boolean = try {
+        JsonUtil.fromJson(root, DynamicFPSConfig::class.java)
+        true
+    } catch (_: RuntimeException) {
+        false
     }
 
     /**

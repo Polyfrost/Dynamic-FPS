@@ -8,6 +8,7 @@ import net.lostluma.dynamic_fps.impl.fabric.feature.battery.BatteryTracker
 import net.lostluma.dynamic_fps.impl.fabric.service.Services
 import net.minecraft.client.Minecraft
 import net.minecraft.world.phys.Vec3
+import org.lwjgl.input.Mouse
 
 // PolyPlus calls onActivity and isIdle through reflection, so they need to stay static methods.
 object IdleHandler {
@@ -20,6 +21,9 @@ object IdleHandler {
     private var prevY = 0.0
     private var prevZ = 0.0
     private var prevLookVector: Vec3? = null
+
+    private var prevMouseX = 0
+    private var prevMouseY = 0
 
     fun init() {
         if (active) {
@@ -91,12 +95,17 @@ object IdleHandler {
         prevLookVector = lookVector
     }
 
-    // LWJGL2 has no raw cursor-move callback (unlike GLFW), so we check the per-tick mouse delta instead.
+    // LWJGL2 has no raw cursor-move callback (unlike GLFW), so we compare the position every tick instead.
+    // Minecraft's own mouse deltas only update while the mouse is grabbed, which it isn't in menus.
     private fun checkMouseActivity() {
-        val mouse = Minecraft.getInstance().mouse
+        val mouseX = Mouse.getX()
+        val mouseY = Mouse.getY()
 
-        if (mouse.x != 0 || mouse.y != 0) {
+        if (mouseX != prevMouseX || mouseY != prevMouseY) {
             onActivity()
         }
+
+        prevMouseX = mouseX
+        prevMouseY = mouseY
     }
 }

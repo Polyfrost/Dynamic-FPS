@@ -8,11 +8,13 @@ import net.minecraft.client.Minecraft
 import net.minecraft.sounds.SoundSource
 
 object SmoothVolumeHandler {
+    // inaudible, but the game stops sounds for good and skips new ones at a volume of 0
+    private const val SILENT = 0.000001f
+
     private var active = false
     private var needsUpdating = false
 
     private val currentOverrides = EnumMap<SoundSource, Float>(SoundSource::class.java)
-    private val baseVolumes = EnumMap<SoundSource, Float>(SoundSource::class.java)
 
     fun init() {
         if (active || !DynamicFPSConfig.INSTANCE.volumeTransitionSpeed.isActive) {
@@ -28,10 +30,18 @@ object SmoothVolumeHandler {
             needsUpdating = true
         } else {
             for (source in SoundSource.values()) {
-                updateVolume(source, DynamicFPSMod.volumeMultiplier(source))
+                val multiplier = DynamicFPSMod.volumeMultiplier(source)
+
+                // an update also stops sounds that are silent on their own right now, such as a minecart that stands still
+                if (currentOverrides.put(source, multiplier) ?: 1.0f != multiplier) {
+                    updateVolume(source)
+                }
             }
         }
     }
+
+    @JvmStatic
+    fun volumeMultiplier(source: SoundSource): Float = maxOf(currentOverrides[source] ?: 1.0f, SILENT)
 
     private fun tickVolumes() {
         if (!needsUpdating) {
@@ -55,7 +65,7 @@ object SmoothVolumeHandler {
                 }
 
                 currentOverrides[source] = current
-                updateVolume(source, current)
+                updateVolume(source)
             }
         }
 
@@ -64,18 +74,9 @@ object SmoothVolumeHandler {
         }
     }
 
-    private fun updateVolume(source: SoundSource, multiplier: Float) {
-        val options = Minecraft.getInstance().options
-
-        if (multiplier >= 1.0f && !baseVolumes.containsKey(source)) {
-            return
-        }
-
-        val base = baseVolumes.getOrPut(source) { options.getSoundCategoryVolume(source) }
-        options.setSoundCategoryVolume(source, base * multiplier)
-
-        if (multiplier >= 1.0f) {
-            baseVolumes.remove(source)
-        }
+    private fun updateVolume(source: SoundSource) {
+        val minecraft = Minecraft.getInstance()
+        // the mixins to the sound engine apply the multiplier, so the option keeps the user's value
+        minecraft.soundManager.updateSourceVolume(source, minecraft.options.getSoundCategoryVolume(source))
     }
 }

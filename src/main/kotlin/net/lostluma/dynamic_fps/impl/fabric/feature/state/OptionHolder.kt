@@ -29,24 +29,29 @@ object OptionHolder {
     }
 
     /**
+     * Update the in-memory copy with the changes the user made while the options were reduced.
+     */
+    @JvmStatic
+    fun copyChanges(options: Options, state: GraphicsState) {
+        if (options.cloudRenderMode != 0) cloudRenderMode = options.cloudRenderMode
+        if (options.particles != 2) particles = options.particles
+        if (options.entityShadows) entityShadows = true
+        if (state != GraphicsState.MINIMAL || options.ambientOcclusion != 0) ambientOcclusion = options.ambientOcclusion
+        if (state != GraphicsState.MINIMAL || options.fancyGraphics) fancyGraphics = options.fancyGraphics
+    }
+
+    /**
      * Apply or revert the graphics options for the specified graphics state.
      */
+    @JvmStatic
     fun applyOptions(options: Options, state: GraphicsState) {
-        if (state == GraphicsState.DEFAULT) {
-            options.cloudRenderMode = cloudRenderMode
-            options.ambientOcclusion = ambientOcclusion
-            options.particles = particles
-            options.entityShadows = entityShadows
-            options.fancyGraphics = fancyGraphics
-        } else {
-            options.cloudRenderMode = 0
-            options.particles = 2
-            options.entityShadows = false
+        val isReduced = state != GraphicsState.DEFAULT
+        val isMinimal = state == GraphicsState.MINIMAL
 
-            if (state == GraphicsState.MINIMAL) {
-                options.ambientOcclusion = 0
-                options.fancyGraphics = false
-            }
-        }
+        options.cloudRenderMode = if (isReduced) 0 else cloudRenderMode
+        options.particles = if (isReduced) 2 else particles
+        options.entityShadows = !isReduced && entityShadows
+        options.ambientOcclusion = if (isMinimal) 0 else ambientOcclusion
+        options.fancyGraphics = !isMinimal && fancyGraphics
     }
 }

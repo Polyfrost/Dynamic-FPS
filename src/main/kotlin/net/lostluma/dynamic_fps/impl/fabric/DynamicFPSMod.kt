@@ -16,13 +16,17 @@ import net.lostluma.dynamic_fps.impl.fabric.util.Logging
 import net.lostluma.dynamic_fps.impl.fabric.util.Threads
 import net.lostluma.dynamic_fps.impl.fabric.util.isCharging
 import net.minecraft.client.Minecraft
+import net.minecraft.client.render.platform.GLX
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundSource
+import org.lwjgl.input.Mouse
 import org.lwjgl.opengl.Display
+import org.lwjgl.opengl.GL11
+import org.lwjgl.opengl.GL30
 import org.lwjgl.opengl.OpenGLException
 
-// PolyPlus calls disabledByUser, toggleDisabled and isDisabled through reflection and
-// mixes into powerState, so these need to stay static methods with the same names.
+// PolyPlus calls disabledByUser, toggleDisabled and isDisabled through reflection and mixes into
+// powerState and checkForRender(long), so these need to stay static methods with the same names.
 object DynamicFPSMod {
     private var config = Config.ACTIVE
     private var state = PowerState.FOCUSED
@@ -30,6 +34,13 @@ object DynamicFPSMod {
     private var isKeybindDisabled = false
 
     private var window: WindowObserver? = null
+
+    private var lastRender = 0L
+    private var renderedCurrentFrame = true
+
+    // one more frame is drawn after a state change, so it shows up on screen immediately,
+    // and whenever the framebuffer doesn't have the last frame, such as after a resize
+    private var hasRenderedLastFrame = false
 
     var isForcingLowFPS = false
         private set
@@ -121,6 +132,37 @@ object DynamicFPSMod {
     @JvmStatic
     fun targetFrameRate(): Int = config.frameRateTarget
 
+    /**
+     * Whether the game should draw the current frame. Called once per game loop.
+     */
+    @JvmStatic
+    fun checkForRender(): Boolean {
+        val now = System.currentTimeMillis()
+        val timeSinceLastRender = now - lastRender
+
+        renderedCurrentFrame = checkForRender(timeSinceLastRender)
+
+        if (renderedCurrentFrame) {
+            // counting from when the frame was due keeps the average at the target
+            lastRender = (lastRender + frameTime()).coerceIn(now - frameTime(), now)
+        } else {
+            pauseIfInactive(timeSinceLastRender)
+        }
+
+        return renderedCurrentFrame
+    }
+
+    @JvmStatic
+    fun renderedCurrentFrame(): Boolean = renderedCurrentFrame
+
+    @JvmStatic
+    fun onFramebufferCleared() {
+        hasRenderedLastFrame = false
+    }
+
+    @JvmStatic
+    fun graphicsState(): GraphicsState = config.graphicsState
+
     fun volumeMultiplier(source: SoundSource): Float = config.volumeMultiplier(source)
 
     fun shouldShowToasts(): Boolean = config.showToasts
@@ -138,6 +180,40 @@ object DynamicFPSMod {
             showNotification("battery_charging", "charging")
         } else if (before.isCharging && after == State.DISCHARGING) {
             showNotification("battery_draining", "draining")
+        }
+    }
+
+    @JvmStatic
+    private fun checkForRender(timeSinceLastRender: Long): Boolean {
+        val target = targetFrameRate()
+
+        // without a framebuffer there is no last frame to keep showing, and Argentum can draw to the window directly
+        if (target >= Constants.MIN_FRAME_RATE_LIMIT || !GLX.useFbo() || GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING) == 0) {
+            hasRenderedLastFrame = false
+            return true
+        }
+
+        if (target == 0) {
+            return false
+        }
+
+        if (!hasRenderedLastFrame) {
+            hasRenderedLastFrame = true
+            return true
+        }
+
+        return timeSinceLastRender >= frameTime()
+    }
+
+    private fun frameTime(): Long = 1000L / targetFrameRate().coerceAtLeast(1)
+
+    // GameRenderer does the same, but only for frames that are drawn
+    private fun pauseIfInactive(timeSinceLastRender: Long) {
+        val minecraft = Minecraft.getInstance()
+        val options = minecraft.options
+
+        if (timeSinceLastRender > 500L && options.pauseOnUnfocus && !Display.isActive() && !(options.touchscreen && Mouse.isButtonDown(1))) {
+            minecraft.pauseGame()
         }
     }
 
@@ -163,6 +239,7 @@ object DynamicFPSMod {
 
         val before = config
         config = DynamicFPSConfig.INSTANCE.get(current)
+        hasRenderedLastFrame = false
 
         if (config.runGarbageCollector) {
             System.gc()
