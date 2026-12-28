@@ -32,7 +32,7 @@ class OneConfigEntrypoint : ConfigEntrypoint {
             // the values live in dynamic_fps.json, so OneConfig must not store its own copy
             tree.saveFunction = Runnable(DynamicFPSConfig.INSTANCE::saveVolume)
 
-            for (state in listOf(PowerState.UNFOCUSED, PowerState.INVISIBLE, PowerState.HOVERED, PowerState.ABANDONED, PowerState.UNPLUGGED)) {
+            for (state in listOf(PowerState.UNFOCUSED, PowerState.INVISIBLE, PowerState.HOVERED, PowerState.ABANDONED)) {
                 for (source in SoundSource.values()) {
                     tree.put(volumeSlider(state, source))
                 }
@@ -40,6 +40,8 @@ class OneConfigEntrypoint : ConfigEntrypoint {
 
             return tree
         }
+
+        override fun restoreDefaults() = Unit
 
         private fun volumeSlider(state: PowerState, source: SoundSource): Property<Float> {
             val config = DynamicFPSConfig.INSTANCE
