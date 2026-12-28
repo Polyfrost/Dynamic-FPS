@@ -106,4 +106,35 @@ class SerializationTest {
         assertEquals(0.5f, loaded.get(PowerState.UNFOCUSED).volumeMultiplier(SoundSource.MASTER))
         assertTrue(loaded.enabled)
     }
+
+    @Test
+    fun `changed volume is saved and keeps the other values`() {
+        val instance = DynamicFPSConfig.INSTANCE
+        val previous = instance.get(PowerState.UNFOCUSED).volumeMultiplier(SoundSource.MASTER)
+
+        try {
+            instance.setVolumeMultiplier(PowerState.UNFOCUSED, SoundSource.MASTER, 1.0f)
+            instance.saveVolume()
+
+            assertEquals(0.25f, DynamicFPSConfig.DEFAULTS.get(PowerState.UNFOCUSED).volumeMultiplier(SoundSource.MASTER))
+            assertEquals(JsonUtil.toJsonTree(instance), JsonUtil.toJsonTree(Serialization.loadPersonalized()))
+            assertEquals(1.0f, Serialization.loadPersonalized().get(PowerState.UNFOCUSED).volumeMultiplier(SoundSource.MASTER))
+        } finally {
+            instance.setVolumeMultiplier(PowerState.UNFOCUSED, SoundSource.MASTER, previous)
+            instance.saveVolume()
+        }
+    }
+
+    @Test
+    fun `saving without a changed volume leaves the file alone`() {
+        val instance = DynamicFPSConfig.INSTANCE
+        val master = instance.get(PowerState.UNFOCUSED).volumeMultiplier(SoundSource.MASTER)
+        val json = """{"enabled": false, "edited": "by hand"}"""
+        load(json)
+
+        instance.setVolumeMultiplier(PowerState.UNFOCUSED, SoundSource.MASTER, master)
+        instance.saveVolume()
+
+        assertEquals(json, config.readText())
+    }
 }

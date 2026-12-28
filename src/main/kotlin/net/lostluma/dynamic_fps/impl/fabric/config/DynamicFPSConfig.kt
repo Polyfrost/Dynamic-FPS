@@ -3,6 +3,7 @@ package net.lostluma.dynamic_fps.impl.fabric.config
 import com.google.gson.annotations.SerializedName
 import net.lostluma.dynamic_fps.impl.fabric.PowerState
 import net.lostluma.dynamic_fps.impl.fabric.config.option.IgnoreInitialClick
+import net.minecraft.sounds.SoundSource
 
 class DynamicFPSConfig private constructor(
     var enabled: Boolean,
@@ -17,6 +18,23 @@ class DynamicFPSConfig private constructor(
     private val configs: Map<PowerState, Config>,
 ) {
     fun get(state: PowerState): Config = if (state == PowerState.FOCUSED) Config.ACTIVE else configs.getValue(state)
+
+    @Transient
+    private var hasUnsavedVolume = false
+
+    fun setVolumeMultiplier(state: PowerState, source: SoundSource, value: Float) {
+        val config = get(state)
+        if (config.volumeMultiplier(source) == value) return
+        config.setVolumeMultiplier(source, value)
+        hasUnsavedVolume = true
+    }
+
+    /** Leaves the file alone when no volume changed, so edits made to it while the game runs are kept */
+    fun saveVolume() {
+        if (!hasUnsavedVolume) return
+        save()
+        hasUnsavedVolume = false
+    }
 
     fun save() = Serialization.save()
 

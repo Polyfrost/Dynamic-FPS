@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Volume settings for each window state in OneConfig, for every sound category
+
 ### Changed
 
 - Battery notifications now slide in and out
