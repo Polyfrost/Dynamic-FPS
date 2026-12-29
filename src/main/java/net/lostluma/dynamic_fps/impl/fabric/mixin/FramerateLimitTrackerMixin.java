@@ -17,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(Minecraft.class)
 public class FramerateLimitTrackerMixin {
-    @ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"))
+    // runs after other mods that change the limit, such as PolyPlus on its main menu, so they can't raise it again
+    @ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"), order = 1100)
     private int dynamic_fps$getFramerateLimit(int original) {
         int focusedLimit = dynamic_fps$focusedLimit(original);
 
