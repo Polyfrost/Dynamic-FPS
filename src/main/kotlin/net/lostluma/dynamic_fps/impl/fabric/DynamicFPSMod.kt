@@ -261,14 +261,12 @@ object DynamicFPSMod {
         // The FOCUSED config doesn't have the user's actual vsync preference sadly ...
         val enableVsync = if (current != PowerState.FOCUSED) config.enableVsync else minecraft.options.vsync
 
-        if (enableVsync != before.enableVsync) {
-            // 1.8.9 doesn't re-apply vsync every frame like modern Minecraft does,
-            // so we apply it directly here instead of overriding a per-frame read.
-            try {
-                Display.setVSyncEnabled(enableVsync)
-            } catch (e: OpenGLException) {
-                Logging.LOGGER.warn("Failed to apply vsync preference!", e)
-            }
+        // 1.8.9 doesn't re-apply vsync every frame like modern Minecraft does,
+        // so we apply it directly here instead of overriding a per-frame read.
+        try {
+            Display.setVSyncEnabled(enableVsync)
+        } catch (e: OpenGLException) {
+            Logging.LOGGER.warn("Failed to apply vsync preference!", e)
         }
     }
 

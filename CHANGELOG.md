@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A broken or unreadable `dynamic_fps.json` no longer crashes the game: a broken file is moved to `dynamic_fps.json.broken`, and invalid values in an otherwise working file are ignored
 - Saving options while the window is in the background no longer saves the lowered volumes and graphics settings
 - The `uncap_menu_frame_rate` option now works with the default idle condition
+- VSync now turns off while the window is in the background, unless `enable_vsync` is on for that state
 - Moving the mouse in a menu now ends the idle state
 - Music, records, and looping sounds no longer stop for good when the game is minimized
 - Sounds that ended right before the game was paused no longer play again when it continues
