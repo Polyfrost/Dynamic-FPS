@@ -5,6 +5,7 @@ mod.group = "net.lostluma"
 
 deps.osl = "0.20.3"
 deps.battery = "2.1.0"
+deps.argentum = "1.3.2"
 
 publish.modrinth = "rCItxJku"
 publish.github = "Polyfrost/Dynamic-FPS"
