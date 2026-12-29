@@ -187,14 +187,17 @@ object DynamicFPSMod {
     private fun checkForRender(timeSinceLastRender: Long): Boolean {
         val target = targetFrameRate()
 
-        // without a framebuffer there is no last frame to keep showing, and Argentum can draw to the window directly
-        if (target >= Constants.MIN_FRAME_RATE_LIMIT || !GLX.useFbo() || GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING) == 0) {
+        if (target >= Constants.MIN_FRAME_RATE_LIMIT) {
             hasRenderedLastFrame = false
             return true
         }
 
-        if (target == 0) {
-            return false
+        Services.MOD_COMPAT.requestFramebuffer()
+
+        // without a framebuffer there is no last frame to keep showing
+        if (!GLX.useFbo() || GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING) == 0) {
+            hasRenderedLastFrame = false
+            return true
         }
 
         if (!hasRenderedLastFrame) {
@@ -202,7 +205,7 @@ object DynamicFPSMod {
             return true
         }
 
-        return timeSinceLastRender >= frameTime()
+        return target != 0 && timeSinceLastRender >= frameTime()
     }
 
     private fun frameTime(): Long = 1000L / targetFrameRate().coerceAtLeast(1)

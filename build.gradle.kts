@@ -19,4 +19,6 @@ repositories {
 dependencies {
     implementation("net.lostluma:battery:${polyfrost.prop("deps.battery")}")
     include("net.lostluma:battery:${polyfrost.prop("deps.battery")}")
+
+    modCompileOnly("maven.modrinth:argentum:${polyfrost.prop("deps.argentum")}") { isTransitive = false }
 }
