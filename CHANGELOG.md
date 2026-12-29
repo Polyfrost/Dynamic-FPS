@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `uncap_menu_frame_rate` option now works with the default idle condition
 - Moving the mouse in a menu now ends the idle state
 - Music, records, and looping sounds no longer stop for good when the game is minimized
+- The hovered, idle, and battery states no longer raise the frame rate limit above the one that applies while focused
 - Sounds that ended right before the game was paused no longer play again when it continues
 - Frame rate targets below 15 FPS are no longer raised to 15, and a target of 0 stops drawing. With Argentum's direct rendering, this needs Argentum 1.1.0 or newer
 
