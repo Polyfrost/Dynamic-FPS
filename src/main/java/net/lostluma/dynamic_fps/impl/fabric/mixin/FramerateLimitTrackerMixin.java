@@ -1,5 +1,6 @@
 package net.lostluma.dynamic_fps.impl.fabric.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.lostluma.dynamic_fps.impl.fabric.Constants;
 import net.lostluma.dynamic_fps.impl.fabric.DynamicFPSMod;
 import net.lostluma.dynamic_fps.impl.fabric.PowerState;
@@ -7,9 +8,8 @@ import net.lostluma.dynamic_fps.impl.fabric.config.DynamicFPSConfig;
 import net.lostluma.dynamic_fps.impl.fabric.config.option.IdleCondition;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 1.8.9's frame rate limit is computed by a single Minecraft.getFramerateLimit() call
@@ -17,33 +17,44 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Minecraft.class)
 public class FramerateLimitTrackerMixin {
-    @Inject(method = "getFramerateLimit", at = @At("HEAD"), cancellable = true)
-    private void dynamic_fps$getFramerateLimit(CallbackInfoReturnable<Integer> callbackInfo) {
-        Minecraft minecraft = (Minecraft) (Object) this;
-        PowerState state = DynamicFPSMod.powerState();
+    @ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"))
+    private int dynamic_fps$getFramerateLimit(int original) {
+        int focusedLimit = dynamic_fps$focusedLimit(original);
 
-        if (state != PowerState.FOCUSED) {
-            // Instruct Minecraft to render a minimum of 15 FPS
-            // Going lower here makes resuming again feel sluggish
-            callbackInfo.setReturnValue(Math.max(DynamicFPSMod.targetFrameRate(), Constants.MIN_FRAME_RATE_LIMIT));
-            return;
+        if (DynamicFPSMod.powerState() == PowerState.FOCUSED) {
+            return focusedLimit;
         }
 
+        // Instruct Minecraft to render a minimum of 15 FPS
+        // Going lower here makes resuming again feel sluggish
+        int throttledLimit = Math.max(DynamicFPSMod.targetFrameRate(), Constants.MIN_FRAME_RATE_LIMIT);
+
+        // Display.sync doesn't limit the frame rate at all for 0 and below
+        return focusedLimit > 0 ? Math.min(throttledLimit, focusedLimit) : throttledLimit;
+    }
+
+    @Unique
+    private int dynamic_fps$focusedLimit(int original) {
+        Minecraft minecraft = (Minecraft) (Object) this;
+
         if (minecraft.level != null) {
-            // Leave the vanilla-computed limit (minecraft.options.fpsLimit) in place
-            return;
+            return original;
         }
 
         if (DynamicFPSConfig.INSTANCE.getUncapMenuFrameRate()) {
             if (minecraft.options.vsync) {
-                callbackInfo.setReturnValue(Constants.NO_FRAME_RATE_LIMIT);
-            } else {
-                // Even though the option "uncaps" the frame rate the limit is 250 FPS.
-                // Since otherwise this will just cause coil whine with no real benefit
-                callbackInfo.setReturnValue(Math.min(minecraft.options.fpsLimit, Constants.NO_FRAME_RATE_LIMIT - 10));
+                return Constants.NO_FRAME_RATE_LIMIT;
             }
-        } else if (DynamicFPSConfig.INSTANCE.getIdle().getCondition() != IdleCondition.VANILLA) {
-            callbackInfo.setReturnValue(Constants.TITLE_FRAME_RATE_LIMIT);
+
+            // Even though the option "uncaps" the frame rate the limit is 250 FPS.
+            // Since otherwise this will just cause coil whine with no real benefit
+            return Math.min(minecraft.options.fpsLimit, Constants.NO_FRAME_RATE_LIMIT - 10);
         }
+
+        if (DynamicFPSConfig.INSTANCE.getIdle().getCondition() != IdleCondition.VANILLA) {
+            return Constants.TITLE_FRAME_RATE_LIMIT;
+        }
+
+        return original;
     }
 }
